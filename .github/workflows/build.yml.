@@ -1,0 +1,30 @@
+name: build-module
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host tests
+        run: |
+          cmake -S . -B build-host -DKGC_HOST_TESTS=ON
+          cmake --build build-host
+          ctest --test-dir build-host --output-on-failure
+      - name: Build arm64 module
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_LATEST_HOME/build/cmake/android.toolchain.cmake \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Package Magisk module
+        run: |
+          mkdir -p pkg/zygisk
+          cp module/module.prop pkg/
+          cp build/libkgc_mod.so pkg/zygisk/arm64-v8a.so
+          cd pkg && zip -r ../kgc_mod.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kgc_mod_magisk
+          path: kgc_mod.zip
