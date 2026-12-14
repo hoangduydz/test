@@ -1,0 +1,6 @@
+id=kgc_mod
+name=KGC wallet module
+version=0.1.0
+versionCode=1
+author=local
+description=Zygisk module for com.awesomepiece.castle 176.0.02 (versionCode 1155). Not tested in-game.
